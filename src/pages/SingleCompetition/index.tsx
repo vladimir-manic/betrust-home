@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { observer } from 'mobx-react'
 import store from '../../store/store'
@@ -12,8 +13,11 @@ import { SingleCompetitionWrap } from './style'
 const SingleCompetition = () => {
     //Get URL
     const { regionName, competitionName } = useParams()
-    const currentRegion = store.regionFiltered
     const currentCompetition = store.competitionFiltered
+
+    useEffect(() => {
+        store.setFilteredCompetitionObj()
+    }, [])
 
     return (
         <SingleCompetitionWrap>
@@ -25,7 +29,6 @@ const SingleCompetition = () => {
             <Competition
                 regionName={regionName}
                 competitionName={competitionName}
-                region={currentRegion}
                 competition={currentCompetition}
             />
             <ModalBetslip />

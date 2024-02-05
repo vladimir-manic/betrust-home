@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { observer } from 'mobx-react'
 import store from '../../store/store'
@@ -12,13 +13,16 @@ import { SingleRegionWrap } from './style'
 const SingleRegion = () => {
     //Get URL
     const { regionName } = useParams()
-    const currentRegion = store.regionFiltered
+
+    useEffect(() => {
+        store.setFilteredRegionObj()
+    }, [])
 
     return (
         <SingleRegionWrap>
             <Title />
             <Breadcrumb regionName={regionName} competitionName={undefined} />
-            <CompetitionLoop region={currentRegion} regionName={regionName} />
+            <CompetitionLoop regionName={regionName} />
             <ModalBetslip />
         </SingleRegionWrap>
     )

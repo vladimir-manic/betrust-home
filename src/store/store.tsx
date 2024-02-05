@@ -566,6 +566,10 @@ class Store {
 
     //Filter getters
 
+    get regionName() {
+        return this.selectedRegion
+    }
+
     get regionFiltered() {
         return this.filteredRegionObj
     }

@@ -1,25 +1,22 @@
 import { observer } from 'mobx-react'
-import { RegionObj, CompetitionObj } from '../../../types/interfaces'
+import store from '../../../store/store'
 
 import League from '../../../components/Reusable/League'
 import EmptySingle from '../../../components/Reusable/EmptySingle'
 
+import { CompetitionObj } from '../../../types/interfaces'
 interface Props {
     regionName: string | undefined
     competitionName: string | undefined
-    region: RegionObj
     competition: CompetitionObj
 }
 
-const Competition = ({
-    regionName,
-    competitionName,
-    region,
-    competition,
-}: Props) => {
+const Competition = ({ regionName, competitionName, competition }: Props) => {
+    const currentRegion = store.regionName
+
     return (
         <>
-            {region.name === regionName ? (
+            {currentRegion === regionName ? (
                 competition.name === competitionName ? (
                     <League
                         singleCompetition={competition}

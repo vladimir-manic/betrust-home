@@ -1,27 +1,28 @@
 import { observer } from 'mobx-react'
+import store from '../../../store/store'
 import { orderBy } from 'lodash'
 
 import League from '../../../components/Reusable/League'
 import EmptySingle from '../../../components/Reusable/EmptySingle'
 
-import { RegionObj, CompetitionObj } from '../../../types/interfaces'
+import { CompetitionObj } from '../../../types/interfaces'
 
 interface Props {
-    region: RegionObj
     regionName: string | undefined
 }
 
-const CompetitionLoop = ({ region, regionName }: Props) => {
-    const competitionsSorted = orderBy(region.competition, ['order'])
+const CompetitionLoop = ({ regionName }: Props) => {
+    const currentRegion = store.regionFiltered
+    const competitionsSorted = orderBy(currentRegion.competition, ['order'])
 
     return (
         <>
-            {region.name === regionName ? (
+            {currentRegion.name === regionName ? (
                 competitionsSorted.map((singleCompetition: CompetitionObj) => (
                     <League
                         key={singleCompetition.name}
                         singleCompetition={singleCompetition}
-                        regionName={region.name}
+                        regionName={currentRegion.name}
                     />
                 ))
             ) : (
