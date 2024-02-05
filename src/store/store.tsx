@@ -19,6 +19,7 @@ class Store {
         id: 0,
     }
     private titleText: string = 'Football - In Play'
+    //Filter properties
     private selectedRegion: string | undefined = ''
     private selectedCompetition: string | undefined = ''
     private filteredRegionObj: RegionObj = {
