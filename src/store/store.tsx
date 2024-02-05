@@ -19,38 +19,65 @@ class Store {
         id: 0,
     }
     private titleText: string = 'Football - In Play'
-    private filteredRegion: RegionObj = {
+    private selectedRegion: string | undefined = ''
+    private selectedCompetition: string | undefined = ''
+    private filteredRegionObj: RegionObj = {
         id: 0,
         name: '',
         competition: [],
     }
-    private filteredCompetition: CompetitionObj = { id: 0, name: '', game: [] }
+    private filteredCompetitionObj: CompetitionObj = {
+        id: 0,
+        name: '',
+        game: [],
+    }
 
     constructor() {
         makeAutoObservable(this)
         //Checking if local-storage is available
         if (isStorageSupported('localStorage')) {
             try {
-                //Returning from localStorage filtered region
-                this.filteredRegion = JSON.parse(
-                    localStorage.getItem('filteredRegion') || ''
+                //Returning from localStorage selected region
+                this.selectedRegion = JSON.parse(
+                    localStorage.getItem('selectedRegion') || ''
                 )
             } catch (err) {
-                //No filtered region
-                this.filteredRegion = { id: 0, name: '', competition: [] }
+                //No selected region
+                this.selectedRegion = ''
             }
             try {
-                //Returning from localStorage filtered competition
-                this.filteredCompetition = JSON.parse(
-                    localStorage.getItem('filteredCompetition') || ''
+                //Returning from localStorage selected competition
+                this.selectedCompetition = JSON.parse(
+                    localStorage.getItem('selectedCompetition') || ''
                 )
             } catch (err) {
-                //No filtered competition
-                this.filteredCompetition = { id: 0, name: '', game: [] }
+                //No selected competition
+                this.selectedCompetition = ''
+            }
+
+            try {
+                //Returning from localStorage filtered region object
+                this.filteredRegionObj = JSON.parse(
+                    localStorage.getItem('filteredRegionObj') || ''
+                )
+            } catch (err) {
+                //No filtered region object
+                this.filteredRegionObj = { id: 0, name: '', competition: [] }
+            }
+            try {
+                //Returning from localStorage filtered competition object
+                this.filteredCompetitionObj = JSON.parse(
+                    localStorage.getItem('filteredCompetitionObj') || ''
+                )
+            } catch (err) {
+                //No filtered competition object
+                this.filteredCompetitionObj = { id: 0, name: '', game: [] }
             }
         } else {
-            this.filteredRegion = { id: 0, name: '', competition: [] }
-            this.filteredCompetition = { id: 0, name: '', game: [] }
+            this.selectedRegion = ''
+            this.selectedCompetition = ''
+            this.filteredRegionObj = { id: 0, name: '', competition: [] }
+            this.filteredCompetitionObj = { id: 0, name: '', game: [] }
         }
     }
 
@@ -348,75 +375,104 @@ class Store {
 
     //Filter setters
 
-    setFilteredRegion = (regionName: string | undefined) => {
-        const currentRegion = this.sportData.region!.filter(
-            (singleRegion: RegionObj) => singleRegion.name === regionName
+    setSelectedRegion = (regionName: string | undefined) => {
+        this.selectedRegion = regionName
+        //Adding selected region to localStorage
+        isStorageSupported('localStorage') &&
+            localStorage.setItem('selectedRegion', JSON.stringify(regionName))
+    }
+
+    setSelectedCompetition = (
+        regionName: string | undefined,
+        competitionName: string | undefined
+    ) => {
+        this.selectedRegion = regionName
+        this.selectedCompetition = competitionName
+        //Adding selected region and competition to localStorage
+        isStorageSupported('localStorage') &&
+            localStorage.setItem('selectedRegion', JSON.stringify(regionName))
+        localStorage.setItem(
+            'selectedCompetition',
+            JSON.stringify(competitionName)
         )
-        this.filteredRegion = currentRegion[0]
-        //Adding filtered region to localStorage
+    }
+
+    setFilteredRegionObj = () => {
+        const currentRegion = this.sportData.region!.filter(
+            (singleRegion: RegionObj) =>
+                singleRegion.name === this.selectedRegion
+        )
+        this.filteredRegionObj = currentRegion[0]
+        //Adding filtered region object to localStorage
         isStorageSupported('localStorage') &&
             localStorage.setItem(
-                'filteredRegion',
+                'filteredRegionObj',
                 JSON.stringify(currentRegion[0])
             )
     }
 
-    setFilteredCompetition = (
-        regionName: string | undefined,
-        competitionName: string | undefined
-    ) => {
+    setFilteredCompetitionObj = () => {
         const currentRegion = this.sportData.region!.filter(
-            (singleRegion: RegionObj) => singleRegion.name === regionName
+            (singleRegion: RegionObj) =>
+                singleRegion.name === this.selectedRegion
         )
-        this.filteredRegion = currentRegion[0]
+        this.filteredRegionObj = currentRegion[0]
         const currentCompetition = currentRegion[0].competition.filter(
             (singleCompetition: CompetitionObj) =>
-                singleCompetition.name === competitionName
+                singleCompetition.name === this.selectedCompetition
         )
-        this.filteredCompetition = currentCompetition[0]
-        //Adding filtered region and competition to localStorage
+        this.filteredCompetitionObj = currentCompetition[0]
+        //Adding filtered region and competition objects to localStorage
         isStorageSupported('localStorage') &&
             localStorage.setItem(
-                'filteredRegion',
+                'filteredRegionObj',
                 JSON.stringify(currentRegion[0])
             )
         localStorage.setItem(
-            'filteredCompetition',
+            'filteredCompetitionObj',
             JSON.stringify(currentCompetition[0])
         )
     }
 
     //Reseting filtering competition data
     setFilterCompetitionReset = () => {
+        this.selectedCompetition = ''
         const resetCompetition = { id: 0, name: '', game: [] }
-        this.filteredCompetition = resetCompetition
+        this.filteredCompetitionObj = resetCompetition
         //Reset filtered competition in localStorage
         isStorageSupported('localStorage') &&
-            localStorage.setItem(
-                'filteredCompetition',
-                JSON.stringify(resetCompetition)
-            )
+            localStorage.setItem('selectedCompetition', JSON.stringify(''))
+        localStorage.setItem(
+            'filteredCompetitionObj',
+            JSON.stringify(resetCompetition)
+        )
     }
 
     //Reseting filtering region and competition data
     setFilterReset = () => {
+        this.selectedRegion = ''
         const resetRegion = {
             id: 0,
             name: '',
             competition: [],
         }
-        this.filteredRegion = resetRegion
+        this.filteredRegionObj = resetRegion
         //Reset filtered region in localStorage
         isStorageSupported('localStorage') &&
-            localStorage.setItem('filteredRegion', JSON.stringify(resetRegion))
+            localStorage.setItem('selectedRegion', JSON.stringify(''))
+        isStorageSupported('localStorage') &&
+            localStorage.setItem(
+                'filteredRegionObj',
+                JSON.stringify(resetRegion)
+            )
         //Reseting filtering competition data
         this.setFilterCompetitionReset()
     }
 
-    //Removing game from filtered region amd competition
+    //Removing game from filtered region and competition
     setRemoveGame = (id: number) => {
         //Remove game from filtered region
-        for (const singleCompetition of this.filteredRegion.competition) {
+        for (const singleCompetition of this.filteredRegionObj.competition) {
             for (let i = 0; i < singleCompetition.game.length; i++) {
                 //Finding game with correct ID
                 if (singleCompetition.game[i].id === id) {
@@ -426,11 +482,11 @@ class Store {
             }
         }
         //Remove game from filtered competition
-        for (let i = 0; i < this.filteredCompetition.game.length; i++) {
+        for (let i = 0; i < this.filteredCompetitionObj.game.length; i++) {
             //Finding game with correct ID
-            if (this.filteredCompetition.game[i].id === id) {
+            if (this.filteredCompetitionObj.game[i].id === id) {
                 //Removing game with the correct ID using splice
-                this.filteredCompetition.game.splice(i, 1)
+                this.filteredCompetitionObj.game.splice(i, 1)
             }
         }
     }
@@ -438,7 +494,7 @@ class Store {
     //Updating game in filtered region and competition
     setEditOdd = (id: number) => {
         //Update game for filtered region
-        for (const singleCompetition of this.filteredRegion.competition) {
+        for (const singleCompetition of this.filteredRegionObj.competition) {
             for (const singleGame of singleCompetition.game) {
                 //Finding game with correct ID
                 if (singleGame.id === id) {
@@ -459,7 +515,7 @@ class Store {
             }
         }
         //Update game for filtered competition
-        for (const singleGame of this.filteredCompetition.game) {
+        for (const singleGame of this.filteredCompetitionObj.game) {
             //Finding game with correct ID
             if (singleGame.id === id) {
                 //Filtering all 'OverUnder' markets
@@ -510,11 +566,11 @@ class Store {
     //Filter getters
 
     get regionFiltered() {
-        return this.filteredRegion
+        return this.filteredRegionObj
     }
 
     get competitionFiltered() {
-        return this.filteredCompetition
+        return this.filteredCompetitionObj
     }
 }
 

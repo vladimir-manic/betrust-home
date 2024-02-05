@@ -43,14 +43,16 @@ const League = ({ singleCompetition, regionName }: Props) => {
 
     //Clicking region filter
     const onClickRegion = () => {
-        store.setFilteredRegion(regionName)
+        store.setSelectedRegion(regionName)
+        store.setFilteredRegionObj()
         //Redirect to single region page
         navigate(`/region/${regionName}`)
     }
 
     //Clicking competition filter
     const onClickCompetition = () => {
-        store.setFilteredCompetition(regionName, singleCompetition.name)
+        store.setSelectedCompetition(regionName, singleCompetition.name)
+        store.setFilteredCompetitionObj()
         //Redirect to single competition page
         navigate(`/region/${regionName}/competition/${singleCompetition.name}`)
     }
