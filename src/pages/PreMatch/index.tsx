@@ -1,9 +1,9 @@
 import { useEffect } from 'react'
-import storeFilter from '../../store/storeFilter'
+import store from '../../store/store'
 
 const PreMatch = () => {
     useEffect(() => {
-        storeFilter.setFilterReset()
+        store.setFilterReset()
     }, [])
 
     return <div>PreMatch</div>

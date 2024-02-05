@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { observer } from 'mobx-react'
-import storeFilter from '../../../store/storeFilter'
+import store from '../../../store/store'
 import clsx from 'clsx'
 import useAccordion from '../../../hooks/useAccordion'
 import chooseFlag from '../../../utils/chooseFlag'
@@ -43,14 +43,14 @@ const League = ({ singleCompetition, regionName }: Props) => {
 
     //Clicking region filter
     const onClickRegion = () => {
-        storeFilter.setFilteredRegion(regionName)
+        store.setFilteredRegion(regionName)
         //Redirect to single region page
         navigate(`/region/${regionName}`)
     }
 
     //Clicking competition filter
     const onClickCompetition = () => {
-        storeFilter.setFilteredCompetition(regionName, singleCompetition.name)
+        store.setFilteredCompetition(regionName, singleCompetition.name)
         //Redirect to single competition page
         navigate(`/region/${regionName}/competition/${singleCompetition.name}`)
     }

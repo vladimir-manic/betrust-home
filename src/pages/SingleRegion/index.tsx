@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { observer } from 'mobx-react'
-import storeFilter from '../../store/storeFilter'
+import store from '../../store/store'
 
 import Title from '../../components/Reusable/Title'
 import Breadcrumb from '../../components/Reusable/Breadcrumb'
@@ -12,7 +12,7 @@ import { SingleRegionWrap } from './style'
 const SingleRegion = () => {
     //Get URL
     const { regionName } = useParams()
-    const currentRegion = storeFilter.regionFiltered
+    const currentRegion = store.regionFiltered
 
     return (
         <SingleRegionWrap>

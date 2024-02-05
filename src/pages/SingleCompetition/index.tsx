@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom'
 import { observer } from 'mobx-react'
-import storeFilter from '../../store/storeFilter'
+import store from '../../store/store'
 
 import Title from '../../components/Reusable/Title'
 import Breadcrumb from '../../components/Reusable/Breadcrumb'
@@ -12,8 +12,8 @@ import { SingleCompetitionWrap } from './style'
 const SingleCompetition = () => {
     //Get URL
     const { regionName, competitionName } = useParams()
-    const currentRegion = storeFilter.regionFiltered
-    const currentCompetition = storeFilter.competitionFiltered
+    const currentRegion = store.regionFiltered
+    const currentCompetition = store.competitionFiltered
 
     return (
         <SingleCompetitionWrap>

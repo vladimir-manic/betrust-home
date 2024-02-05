@@ -75,7 +75,7 @@ class StoreBetslip {
                 this.betslipData.splice(i, 1)
             }
         }
-        //It that odd does't exist in betslip, add it
+        //It that odd doesn't exist in betslip, add it
         if (idExists === false) {
             this.betslipData[this.betslipData.length] = newOdd
             //If other events from that market exist, remove them
