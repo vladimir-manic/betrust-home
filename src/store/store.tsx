@@ -19,19 +19,8 @@ class Store {
         id: 0,
     }
     private titleText: string = 'Football - In Play'
-    //Filter properties
     private selectedRegion: string | undefined = ''
     private selectedCompetition: string | undefined = ''
-    private filteredRegionObj: RegionObj = {
-        id: 0,
-        name: '',
-        competition: [],
-    }
-    private filteredCompetitionObj: CompetitionObj = {
-        id: 0,
-        name: '',
-        game: [],
-    }
 
     constructor() {
         makeAutoObservable(this)
@@ -55,30 +44,9 @@ class Store {
                 //No selected competition
                 this.selectedCompetition = ''
             }
-
-            try {
-                //Returning from localStorage filtered region object
-                this.filteredRegionObj = JSON.parse(
-                    localStorage.getItem('filteredRegionObj') || ''
-                )
-            } catch (err) {
-                //No filtered region object
-                this.filteredRegionObj = { id: 0, name: '', competition: [] }
-            }
-            try {
-                //Returning from localStorage filtered competition object
-                this.filteredCompetitionObj = JSON.parse(
-                    localStorage.getItem('filteredCompetitionObj') || ''
-                )
-            } catch (err) {
-                //No filtered competition object
-                this.filteredCompetitionObj = { id: 0, name: '', game: [] }
-            }
         } else {
             this.selectedRegion = ''
             this.selectedCompetition = ''
-            this.filteredRegionObj = { id: 0, name: '', competition: [] }
-            this.filteredCompetitionObj = { id: 0, name: '', game: [] }
         }
     }
 
@@ -168,9 +136,6 @@ class Store {
                     if (singleCompetition.game[i].id === id) {
                         //Removing game with the correct ID using splice
                         singleCompetition.game.splice(i, 1)
-
-                        //Removing game from single page
-                        this.setRemoveGame(id)
 
                         //Showing accept btn in betslip if odds of this game are already added to betslip
                         for (const singleBetslip of storeBetslip.betslip) {
@@ -306,7 +271,6 @@ class Store {
                         for (const singleEvent of overUnder[0].event) {
                             if (singleEvent.type === 'Under') {
                                 singleEvent.price = 10
-                                this.setEditOdd(id)
 
                                 //Showing accept btn in betslip if this odd is already added to betslip
                                 const correctBet = storeBetslip.betslip.filter(
@@ -398,145 +362,23 @@ class Store {
         )
     }
 
-    setFilteredRegionObj = () => {
-        const currentRegion = this.sportData.region!.filter(
-            (singleRegion: RegionObj) =>
-                singleRegion.name === this.selectedRegion
-        )
-        this.filteredRegionObj = currentRegion[0]
-        //Adding filtered region object to localStorage
-        isStorageSupported('localStorage') &&
-            localStorage.setItem(
-                'filteredRegionObj',
-                JSON.stringify(currentRegion[0])
-            )
-    }
-
-    setFilteredCompetitionObj = () => {
-        const currentRegion = this.sportData.region!.filter(
-            (singleRegion: RegionObj) =>
-                singleRegion.name === this.selectedRegion
-        )
-        this.filteredRegionObj = currentRegion[0]
-        const currentCompetition = currentRegion[0].competition.filter(
-            (singleCompetition: CompetitionObj) =>
-                singleCompetition.name === this.selectedCompetition
-        )
-        this.filteredCompetitionObj = currentCompetition[0]
-        //Adding filtered region and competition objects to localStorage
-        isStorageSupported('localStorage') &&
-            localStorage.setItem(
-                'filteredRegionObj',
-                JSON.stringify(currentRegion[0])
-            )
-        localStorage.setItem(
-            'filteredCompetitionObj',
-            JSON.stringify(currentCompetition[0])
-        )
-    }
-
     //Reseting filtering competition data
     setFilterCompetitionReset = () => {
         this.selectedCompetition = ''
-        const resetCompetition = { id: 0, name: '', game: [] }
-        this.filteredCompetitionObj = resetCompetition
         //Reset filtered competition in localStorage
         isStorageSupported('localStorage') &&
             localStorage.setItem('selectedCompetition', JSON.stringify(''))
-        localStorage.setItem(
-            'filteredCompetitionObj',
-            JSON.stringify(resetCompetition)
-        )
     }
 
     //Reseting filtering region and competition data
     setFilterReset = () => {
         this.selectedRegion = ''
-        const resetRegion = {
-            id: 0,
-            name: '',
-            competition: [],
-        }
-        this.filteredRegionObj = resetRegion
         //Reset filtered region in localStorage
         isStorageSupported('localStorage') &&
             localStorage.setItem('selectedRegion', JSON.stringify(''))
-        isStorageSupported('localStorage') &&
-            localStorage.setItem(
-                'filteredRegionObj',
-                JSON.stringify(resetRegion)
-            )
         //Reseting filtering competition data
         this.setFilterCompetitionReset()
     }
-
-    //Removing game from filtered region and competition
-    setRemoveGame = (id: number) => {
-        //Remove game from filtered region
-        for (const singleCompetition of this.filteredRegionObj.competition) {
-            for (let i = 0; i < singleCompetition.game.length; i++) {
-                //Finding game with correct ID
-                if (singleCompetition.game[i].id === id) {
-                    //Removing game with the correct ID using splice
-                    singleCompetition.game.splice(i, 1)
-                }
-            }
-        }
-        //Remove game from filtered competition
-        for (let i = 0; i < this.filteredCompetitionObj.game.length; i++) {
-            //Finding game with correct ID
-            if (this.filteredCompetitionObj.game[i].id === id) {
-                //Removing game with the correct ID using splice
-                this.filteredCompetitionObj.game.splice(i, 1)
-            }
-        }
-    }
-
-    //Updating game in filtered region and competition
-    setEditOdd = (id: number) => {
-        //Update game for filtered region
-        for (const singleCompetition of this.filteredRegionObj.competition) {
-            for (const singleGame of singleCompetition.game) {
-                //Finding game with correct ID
-                if (singleGame.id === id) {
-                    //Filtering all 'OverUnder' markets
-                    const overUnderArray = singleGame.market.filter(
-                        (singleMarket: MarketObj) =>
-                            singleMarket.market_type === 'OverUnder'
-                    )
-                    //Sorting all 'OverUnder' markets by order
-                    const overUnder = orderBy(overUnderArray, ['order'])
-                    //Looping through all events to find one of type 'Under'
-                    for (const singleEvent of overUnder[0].event) {
-                        if (singleEvent.type === 'Under') {
-                            singleEvent.price = 10
-                        }
-                    }
-                }
-            }
-        }
-        //Update game for filtered competition
-        for (const singleGame of this.filteredCompetitionObj.game) {
-            //Finding game with correct ID
-            if (singleGame.id === id) {
-                //Filtering all 'OverUnder' markets
-                const overUnderArray = singleGame.market.filter(
-                    (singleMarket: MarketObj) =>
-                        singleMarket.market_type === 'OverUnder'
-                )
-                //Sorting all 'OverUnder' markets by order
-                const overUnder = orderBy(overUnderArray, ['order'])
-                //Looping through all events to find one of type 'Under'
-                for (const singleEvent of overUnder[0].event) {
-                    if (singleEvent.type === 'Under') {
-                        singleEvent.price = 10
-                    }
-                }
-            }
-        }
-    }
-
-    //Filter setters end
 
     get loading() {
         return this.loadingState
@@ -570,12 +412,24 @@ class Store {
         return this.selectedRegion
     }
 
-    get regionFiltered() {
-        return this.filteredRegionObj
+    get filteredRegion() {
+        const currentRegion = this.sportData.region!.filter(
+            (singleRegion: RegionObj) =>
+                singleRegion.name === this.selectedRegion
+        )
+        return currentRegion
     }
 
-    get competitionFiltered() {
-        return this.filteredCompetitionObj
+    get filteredCompetition() {
+        const currentRegion = this.sportData.region!.filter(
+            (singleRegion: RegionObj) =>
+                singleRegion.name === this.selectedRegion
+        )
+        const currentCompetition = currentRegion[0].competition.filter(
+            (singleCompetition: CompetitionObj) =>
+                singleCompetition.name === this.selectedCompetition
+        )
+        return currentCompetition
     }
 }
 

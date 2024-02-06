@@ -1,7 +1,5 @@
-import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { observer } from 'mobx-react'
-import store from '../../store/store'
 
 import Title from '../../components/Reusable/Title'
 import Breadcrumb from '../../components/Reusable/Breadcrumb'
@@ -13,10 +11,6 @@ import { SingleRegionWrap } from './style'
 const SingleRegion = () => {
     //Get URL
     const { regionName } = useParams()
-
-    useEffect(() => {
-        store.setFilteredRegionObj()
-    }, [])
 
     return (
         <SingleRegionWrap>

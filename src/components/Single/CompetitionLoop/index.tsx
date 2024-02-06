@@ -12,17 +12,17 @@ interface Props {
 }
 
 const CompetitionLoop = ({ regionName }: Props) => {
-    const currentRegion = store.regionFiltered
-    const competitionsSorted = orderBy(currentRegion.competition, ['order'])
+    const currentRegion = store.filteredRegion
+    const competitionsSorted = orderBy(currentRegion[0].competition, ['order'])
 
     return (
         <>
-            {currentRegion.name === regionName ? (
+            {currentRegion[0].name === regionName ? (
                 competitionsSorted.map((singleCompetition: CompetitionObj) => (
                     <League
                         key={singleCompetition.name}
                         singleCompetition={singleCompetition}
-                        regionName={currentRegion.name}
+                        regionName={currentRegion[0].name}
                     />
                 ))
             ) : (
