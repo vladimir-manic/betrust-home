@@ -421,10 +421,7 @@ class Store {
     }
 
     get filteredCompetition() {
-        const currentRegion = this.sportData.region!.filter(
-            (singleRegion: RegionObj) =>
-                singleRegion.name === this.selectedRegion
-        )
+        const currentRegion = this.filteredRegion
         const currentCompetition = currentRegion[0].competition.filter(
             (singleCompetition: CompetitionObj) =>
                 singleCompetition.name === this.selectedCompetition
