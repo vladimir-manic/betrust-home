@@ -1,4 +1,4 @@
-import { makeAutoObservable } from 'mobx'
+import { makeAutoObservable, onBecomeObserved, onBecomeUnobserved } from 'mobx'
 import storeBetslip from './storeBetslip'
 import isStorageSupported from '../utils/isStorageSupported'
 import { orderBy } from 'lodash'
@@ -24,6 +24,14 @@ class Store {
 
     constructor() {
         makeAutoObservable(this)
+        onBecomeObserved(this, 'selectedRegion', this.inUseRegion)
+        onBecomeUnobserved(this, 'selectedRegion', this.suspendingRegion)
+        onBecomeObserved(this, 'selectedCompetition', this.inUseCompetition)
+        onBecomeUnobserved(
+            this,
+            'selectedCompetition',
+            this.suspendingCompetition
+        )
         //Checking if local-storage is available
         if (isStorageSupported('localStorage')) {
             try {
@@ -48,6 +56,24 @@ class Store {
             this.selectedRegion = ''
             this.selectedCompetition = ''
         }
+    }
+
+    inUseRegion = () => {
+        console.log(`${this.selectedRegion} in use as filtered region`)
+    }
+
+    suspendingRegion = () => {
+        console.log(`Suspending filtered region`)
+    }
+
+    inUseCompetition = () => {
+        console.log(
+            `${this.selectedCompetition} in use as filtered competition`
+        )
+    }
+
+    suspendingCompetition = () => {
+        console.log(`Suspending filtered competition`)
     }
 
     setLoading = (state: boolean) => {
