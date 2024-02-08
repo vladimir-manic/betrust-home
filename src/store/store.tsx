@@ -1,6 +1,6 @@
-import { makeAutoObservable } from 'mobx'
+import { makeAutoObservable, onBecomeObserved, onBecomeUnobserved } from 'mobx'
 import storeBetslip from './storeBetslip'
-import storeFilter from './storeFilter'
+import isStorageSupported from '../utils/isStorageSupported'
 import { orderBy } from 'lodash'
 
 import {
@@ -19,9 +19,61 @@ class Store {
         id: 0,
     }
     private titleText: string = 'Football - In Play'
+    private selectedRegion: string | undefined = ''
+    private selectedCompetition: string | undefined = ''
 
     constructor() {
         makeAutoObservable(this)
+        onBecomeObserved(this, 'selectedRegion', this.inUseRegion)
+        onBecomeUnobserved(this, 'selectedRegion', this.suspendingRegion)
+        onBecomeObserved(this, 'selectedCompetition', this.inUseCompetition)
+        onBecomeUnobserved(
+            this,
+            'selectedCompetition',
+            this.suspendingCompetition
+        )
+        //Checking if local-storage is available
+        if (isStorageSupported('localStorage')) {
+            try {
+                //Returning from localStorage selected region
+                this.selectedRegion = JSON.parse(
+                    localStorage.getItem('selectedRegion') || ''
+                )
+            } catch (err) {
+                //No selected region
+                this.selectedRegion = ''
+            }
+            try {
+                //Returning from localStorage selected competition
+                this.selectedCompetition = JSON.parse(
+                    localStorage.getItem('selectedCompetition') || ''
+                )
+            } catch (err) {
+                //No selected competition
+                this.selectedCompetition = ''
+            }
+        } else {
+            this.selectedRegion = ''
+            this.selectedCompetition = ''
+        }
+    }
+
+    inUseRegion = () => {
+        console.log(`${this.selectedRegion} in use as filtered region`)
+    }
+
+    suspendingRegion = () => {
+        console.log(`Suspending filtered region`)
+    }
+
+    inUseCompetition = () => {
+        console.log(
+            `${this.selectedCompetition} in use as filtered competition`
+        )
+    }
+
+    suspendingCompetition = () => {
+        console.log(`Suspending filtered competition`)
     }
 
     setLoading = (state: boolean) => {
@@ -49,7 +101,7 @@ class Store {
                 this.sportData.region!.splice(i, 1)
 
                 //Removing region from single page
-                storeFilter.setFilterReset()
+                this.setFilterReset()
 
                 //Showing accept btn in betslip if odds of this region are already added to betslip
                 for (const singleBetslip of storeBetslip.betslip) {
@@ -81,7 +133,7 @@ class Store {
                     singleRegion.competition.splice(i, 1)
 
                     //Removing competition from single page
-                    storeFilter.setFilterCompetitionReset()
+                    this.setFilterCompetitionReset()
 
                     //Showing accept btn in betslip if odds of this league are already added to betslip
                     for (const singleBetslip of storeBetslip.betslip) {
@@ -110,9 +162,6 @@ class Store {
                     if (singleCompetition.game[i].id === id) {
                         //Removing game with the correct ID using splice
                         singleCompetition.game.splice(i, 1)
-
-                        //Removing game from single page
-                        storeFilter.setRemoveGame(id)
 
                         //Showing accept btn in betslip if odds of this game are already added to betslip
                         for (const singleBetslip of storeBetslip.betslip) {
@@ -248,7 +297,6 @@ class Store {
                         for (const singleEvent of overUnder[0].event) {
                             if (singleEvent.type === 'Under') {
                                 singleEvent.price = 10
-                                storeFilter.setUpdateOdd(id)
 
                                 //Showing accept btn in betslip if this odd is already added to betslip
                                 const correctBet = storeBetslip.betslip.filter(
@@ -316,6 +364,48 @@ class Store {
         return false
     }
 
+    //Filter setters
+
+    setSelectedRegion = (regionName: string | undefined) => {
+        this.selectedRegion = regionName
+        //Adding selected region to localStorage
+        isStorageSupported('localStorage') &&
+            localStorage.setItem('selectedRegion', JSON.stringify(regionName))
+    }
+
+    setSelectedCompetition = (
+        regionName: string | undefined,
+        competitionName: string | undefined
+    ) => {
+        this.selectedRegion = regionName
+        this.selectedCompetition = competitionName
+        //Adding selected region and competition to localStorage
+        isStorageSupported('localStorage') &&
+            localStorage.setItem('selectedRegion', JSON.stringify(regionName))
+        localStorage.setItem(
+            'selectedCompetition',
+            JSON.stringify(competitionName)
+        )
+    }
+
+    //Reseting filtering competition data
+    setFilterCompetitionReset = () => {
+        this.selectedCompetition = ''
+        //Reset filtered competition in localStorage
+        isStorageSupported('localStorage') &&
+            localStorage.setItem('selectedCompetition', JSON.stringify(''))
+    }
+
+    //Reseting filtering region and competition data
+    setFilterReset = () => {
+        this.selectedRegion = ''
+        //Reset filtered region in localStorage
+        isStorageSupported('localStorage') &&
+            localStorage.setItem('selectedRegion', JSON.stringify(''))
+        //Reseting filtering competition data
+        this.setFilterCompetitionReset()
+    }
+
     get loading() {
         return this.loadingState
     }
@@ -340,6 +430,29 @@ class Store {
 
     get title() {
         return this.titleText
+    }
+
+    //Filter getters
+
+    get regionName() {
+        return this.selectedRegion
+    }
+
+    get filteredRegion() {
+        const currentRegion = this.sportData.region!.filter(
+            (singleRegion: RegionObj) =>
+                singleRegion.name === this.selectedRegion
+        )
+        return currentRegion
+    }
+
+    get filteredCompetition() {
+        const currentRegion = this.filteredRegion
+        const currentCompetition = currentRegion[0].competition.filter(
+            (singleCompetition: CompetitionObj) =>
+                singleCompetition.name === this.selectedCompetition
+        )
+        return currentCompetition
     }
 }
 
